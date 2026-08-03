@@ -1,8 +1,8 @@
-import Autoinc.Change
-import Autoinc.Monad
-import Autoinc.Operator
-import Autoinc.Data.Bool.Change
-
+module
+public import Autoinc.Change
+public import Autoinc.Monad
+public import Autoinc.Operator
+public import Autoinc.Data.Bool.Change
 namespace Not
 
 variable (m : Type → Type) [ChangeMonad m]
@@ -13,18 +13,18 @@ variable (m : Type → Type) [ChangeMonad m]
 
 variable [LawfulChangeMonad m]
 
-theorem valid : (op m).valid := by
+private theorem valid : (op m).valid := by
   intro x dx h
   cases dx <;>
   simp only [Change.valid, op, map_pure, seq_pure] <;>
   grind only [LawfulChangeMonad]
 
 
-theorem correct : (op m).correct := by
+private theorem correct : (op m).correct := by
   intro x dx h; cases dx <;> simp only [op, Change.patch, Bool.not_not, map_pure, seq_pure]
 
 
-def spec : (op m).spec where
+theorem spec : (op m).spec where
   valid := valid m
   correct := correct m
 

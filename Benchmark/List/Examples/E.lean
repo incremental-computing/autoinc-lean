@@ -1,12 +1,13 @@
 /- Some change generators may generate invalid changes -/
-import Autoinc.Combinator
-import Autoinc.Data.Seq.Operator
-import Autoinc.Data.Nat.Operator
-import Benchmark.List.Operators
-import Benchmark.Experiment
-import Benchmark.List.Random
-import Benchmark.Utils
-import AssertCmd
+module
+public import Autoinc.Combinator
+public import Autoinc.Data.Seq.Operator
+public import Autoinc.Data.Nat.Operator
+public import Autoinc.Data.List.Operator
+public import Benchmark.Experiment
+public import Benchmark.List.Random
+public import Benchmark.Utils
+@[expose] public section
 
 namespace Example5
 /- reverse -> length -/

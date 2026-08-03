@@ -1,4 +1,6 @@
-import Autoinc.Operator
+module
+public import Autoinc.Operator
+@[expose] public section
 
 namespace Flatten
 /-

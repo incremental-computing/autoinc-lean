@@ -1,5 +1,7 @@
-import Autoinc.Partial
-import Autoinc.Data.Nat.Change
+module
+public import Autoinc.Partial
+public import Autoinc.Data.Nat.Change
+import Autoinc.Data.Tactic
 
 namespace ΔNat
 namespace Sub
@@ -17,32 +19,34 @@ To avoid costly branches, we simply use recomputation and difference to implemen
   δf_2 dy := modifyGet
     (fun ⟨x, y⟩ => let y' := y ⨁ dy; ((x - y') ⊖ (x - y), (x, y')))
 
+public def op [Monad m] := (partial_op m).toOperator
+
 variable [ChangeMonad m] [LawfulChangeMonad m] [LawfulMonadStateOf (Nat × Nat) m]
 
 open LawfulChangeMonad LawfulMonadStateOf
 theorem valid_1 : (partial_op m).valid_1 := by
-  intro a b dx hv
-  cases dx <;> simp_all [←bind_pure_comp, seq_eq_bind_map, modifyGet_eq, Difference.diff] <;> apply mprop_bind_const_pure <;> split <;> grind
+  dop_simp_valid partial_op <;> simp_all [Difference.diff] <;> grind
+
 
 theorem valid_2 : (partial_op m).valid_2 := by
-  intro a b dx hv
-  cases dx <;> simp_all [←bind_pure_comp, seq_eq_bind_map, modifyGet_eq, Difference.diff] <;> apply mprop_bind_const_pure <;> split <;> grind
+  dop_simp_valid partial_op <;> simp_all [Difference.diff] <;> grind
+
 
 theorem correct_1 : (partial_op m).correct_1 := by
-  intro a b dx hv
-  cases dx <;> simp_all [←bind_pure_comp, seq_eq_bind_map, modifyGet_eq, Difference.diff] <;> congr <;> funext <;> congr <;> split <;> grind
+  dop_simp_correct partial_op <;> simp [Difference.diff] <;> grind
+
 
 theorem correct_2 : (partial_op m).correct_2 := by
-  intro a b dx hv
-  cases dx <;> simp_all [←bind_pure_comp, seq_eq_bind_map, modifyGet_eq, Difference.diff] <;> congr <;> funext <;> congr <;> split <;> grind
+  dop_simp_correct partial_op <;> simp [Difference.diff] <;> grind
 
-def partial_spec : (partial_op m).spec where
+theorem partial_spec : (partial_op m).spec where
   valid_1 := valid_1 m
   valid_2 := valid_2 m
   correct_1 := correct_1 m
   correct_2 := correct_2 m
-def op [Monad m] := (partial_op m).toOperator
-def spec := PartialOperator.toOperatorSpec (partial_op m) (partial_spec m)
+
+public theorem spec : Operator.spec m (op m) := PartialOperator.toOperatorSpec (partial_op m) (partial_spec m)
+
 
 end Sub
 end ΔNat

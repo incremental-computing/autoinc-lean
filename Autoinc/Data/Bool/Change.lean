@@ -1,4 +1,7 @@
-import Autoinc.Change
+module
+public import Autoinc.Change
+
+@[expose] public section 
 
 section
 variable {t : Bool}
@@ -12,6 +15,10 @@ instance : ToString ΔBool where
   toString | .noc => "noc"
            | .flip => "flip"
 
+instance LawfulBEqΔBool : LawfulBEq ΔBool where
+  rfl {a} := by cases a <;> rfl
+  eq_of_beq {a b} h := by
+    cases a <;> cases b <;> simp_all [BEq.beq, instBEqΔBool.beq] <;> grind
 
 /-- change class for Bool -/
 instance BoolChange : Change Bool ΔBool where

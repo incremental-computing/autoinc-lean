@@ -1,4 +1,6 @@
-import Autoinc.Data.List.Change
+module
+public import Autoinc.Data.List.Change
+@[expose] public section
 
 
 
@@ -71,3 +73,15 @@ def randUpd
   (ΔList.upd pos $ xs.map ΔNat.inc, finalGen)
 
 end
+-- def main : IO Unit := do
+--   -- 1. Create a seeded generator (Standard Generator)
+--   let seed := 12345
+--   let g := mkStdGen seed
+
+--   -- 2. Generate a list of 5 numbers between 0 and 100
+--   let (myList, _nextGen) := randIns 0 500 30 g
+
+--   IO.println s!"Random List: {myList}"
+--   -- Output will be deterministic for seed 12345
+
+-- #eval main

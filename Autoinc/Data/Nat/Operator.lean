@@ -1,4 +1,6 @@
-import Autoinc.Data.Nat.Operator.Add
-import Autoinc.Data.Nat.Operator.Mul
-import Autoinc.Data.Nat.Operator.Sub
-import Autoinc.Data.Nat.Operator.Compression
+module
+
+public import Autoinc.Data.Nat.Operator.Add
+public import Autoinc.Data.Nat.Operator.Mul
+public import Autoinc.Data.Nat.Operator.Sub
+public import Autoinc.Data.Nat.Operator.Compression

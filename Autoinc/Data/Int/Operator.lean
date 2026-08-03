@@ -1,5 +1,5 @@
-import Autoinc.Data.Int.Operator.Add
-import Autoinc.Data.Int.Operator.Sub
-import Autoinc.Data.Int.Operator.Mul
-import Autoinc.Data.Int.Operator.GreaterThan
-
+module
+public import Autoinc.Data.Int.Operator.Add
+public import Autoinc.Data.Int.Operator.Sub
+public import Autoinc.Data.Int.Operator.Mul
+public import Autoinc.Data.Int.Operator.GreaterThan

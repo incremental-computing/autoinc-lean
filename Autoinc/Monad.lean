@@ -1,6 +1,9 @@
-import Autoinc.Change
-import Batteries.Control.LawfulMonadState
-import Lean
+module
+public import Autoinc.Change
+public import Batteries.Control.LawfulMonadState
+public import Lean
+
+@[expose] public section
 
 -- Simplify expressions involving ID, reader, and state monads
 syntax "monad_simp" : tactic
@@ -205,6 +208,7 @@ elab "monad_eq" : tactic => do
     throwError m!"Goal is not an equality. The goal type is: {target}"
 
 macro "solve_monad_eq" : tactic => `(tactic| repeat (any_goals monad_eq))
+
 
 class LawfulMonadReaderOf (ρ : Type) (m : Type → Type) [Monad m] [MonadReaderOf ρ m] extends LawfulMonad m where
   read_bind_read {α} (mx : ρ → ρ → m α) : (do let p₁ ← read; let p₂ ← read; mx p₁ p₂) = (do let p₁ ← read; mx p₁ p₁)

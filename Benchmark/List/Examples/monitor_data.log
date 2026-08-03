@@ -1,0 +1,173 @@
+# Monitor benchmark data preview
+
+input events: 10000
+dropWhile cutoff: time < 1000
+active events after dropWhile: 9000
+active events with findings: 2381
+active unresolved findings: 89
+
+## sample original events
+  time=0,file=/var/log/auth/security.log,finding=some(privilege-escalation@auth:0:error:resolved=false)
+  time=1,file=/var/log/billing/app.log,finding=none
+  time=2,file=/var/log/api/app.log,finding=none
+  time=3,file=/var/log/worker/app.log,finding=none
+  time=4,file=/var/log/scheduler/app.log,finding=none
+  time=5,file=/var/log/storage/error.log,finding=some(rule-5@storage:5:info:resolved=true)
+  time=6,file=/var/log/ingest/app.log,finding=none
+  time=7,file=/var/log/frontend/app.log,finding=none
+  time=8,file=/var/log/auth/app.log,finding=none
+  time=9,file=/var/log/billing/app.log,finding=none
+  time=10,file=/var/log/api/error.log,finding=some(rule-10@api:10:info:resolved=true)
+  time=11,file=/var/log/worker/security.log,finding=none
+  ... (9988 more)
+
+## sample active events after dropWhile
+  time=1000,file=/var/log/auth/error.log,finding=some(rule-8@auth:1000:info:resolved=true)
+  time=1001,file=/var/log/billing/security.log,finding=none
+  time=1002,file=/var/log/api/app.log,finding=none
+  time=1003,file=/var/log/worker/app.log,finding=some(rule-11@worker:1003:info:resolved=true)
+  time=1004,file=/var/log/scheduler/app.log,finding=none
+  time=1005,file=/var/log/storage/error.log,finding=some(rule-13@storage:1005:info:resolved=true)
+  time=1006,file=/var/log/ingest/app.log,finding=none
+  time=1007,file=/var/log/frontend/app.log,finding=none
+  time=1008,file=/var/log/auth/app.log,finding=none
+  time=1009,file=/var/log/billing/app.log,finding=none
+  time=1010,file=/var/log/api/error.log,finding=some(rule-18@api:1010:info:resolved=false)
+  time=1011,file=/var/log/worker/app.log,finding=none
+  ... (8988 more)
+
+## sample active findings
+  rule-8@auth:1000:info:resolved=true
+  rule-11@worker:1003:info:resolved=true
+  rule-13@storage:1005:info:resolved=true
+  rule-18@api:1010:info:resolved=false
+  rule-23@frontend:1015:info:resolved=true
+  rule-28@scheduler:1020:info:resolved=true
+  rule-1@billing:1025:info:resolved=true
+  rule-6@ingest:1030:info:resolved=true
+  rule-8@auth:1032:info:resolved=true
+  rule-11@worker:1035:info:resolved=true
+  rule-13@storage:1037:info:resolved=true
+  slow-query@auth:1040:warning:resolved=true
+  ... (2369 more)
+
+## 1% change: append events at end
+shape: ins pos=10000, count=100
+sample inserted events:
+  time=10000,file=/var/log/auth/error.log,finding=some(rule-16@auth:1808:info:resolved=true)
+  time=10001,file=/var/log/billing/app.log,finding=none
+  time=10002,file=/var/log/api/app.log,finding=none
+  time=10003,file=/var/log/worker/app.log,finding=none
+  time=10004,file=/var/log/scheduler/app.log,finding=none
+  ... (95 more)
+
+pipeline result:
+  original:     (rule-8@auth:1000:info:resolved=true, false)
+  output delta:
+head deltas: count=1
+  noc
+all deltas: count=1
+  noc
+  incremental:  (rule-8@auth:1000:info:resolved=true, false)
+  recomputed:   (rule-8@auth:1000:info:resolved=true, false)
+  matches:      true
+
+## 1% change: delete events at end
+shape: del pos=9900, count=100
+sample deleted events:
+  time=9900,file=/var/log/scheduler/security.log,finding=some(rule-12@scheduler:1708:info:resolved=true)
+  time=9901,file=/var/log/storage/app.log,finding=none
+  time=9902,file=/var/log/ingest/app.log,finding=none
+  time=9903,file=/var/log/frontend/app.log,finding=none
+  time=9904,file=/var/log/auth/app.log,finding=none
+  ... (95 more)
+
+pipeline result:
+  original:     (rule-8@auth:1000:info:resolved=true, false)
+  output delta:
+head deltas: count=1
+  noc
+all deltas: count=1
+  noc
+  incremental:  (rule-8@auth:1000:info:resolved=true, false)
+  recomputed:   (rule-8@auth:1000:info:resolved=true, false)
+  matches:      true
+
+## 1% change: update events at non-consecutive positions
+shape: upd pos=2000, descriptor-span=199, non-noc=100
+sample old events at update range:
+  time=2000,file=/var/log/auth/error.log,finding=some(rule-16@auth:2000:info:resolved=true)
+  time=2001,file=/var/log/billing/app.log,finding=none
+  time=2002,file=/var/log/api/security.log,finding=none
+  time=2003,file=/var/log/worker/app.log,finding=none
+  time=2004,file=/var/log/scheduler/app.log,finding=none
+  ... (194 more)
+sample update deltas:
+  setFinding(none)
+  noc
+  setFinding(some(rule-2@api:1698:info:resolved=true))
+  noc
+  setFinding(some(rule-4@scheduler:1700:info:resolved=true))
+  noc
+  setFinding(some(rule-6@ingest:1702:info:resolved=false))
+  noc
+  setFinding(some(rule-8@auth:1704:info:resolved=true))
+  noc
+  setFinding(some(rule-10@api:1706:info:resolved=true))
+  noc
+  ... (187 more)
+
+pipeline result:
+  original:     (rule-8@auth:1000:info:resolved=true, false)
+  output delta:
+head deltas: count=2
+  noc
+  noc
+all deltas: count=2
+  noc
+  noc
+  incremental:  (rule-8@auth:1000:info:resolved=true, false)
+  recomputed:   (rule-8@auth:1000:info:resolved=true, false)
+  matches:      true
+
+## 1% change: insert old events at front absorbed by dropWhile
+shape: ins pos=0, count=100
+sample inserted events:
+  time=0,file=/var/log/auth/error.log,finding=some(rule-0@auth:1344:info:resolved=true)
+  time=1,file=/var/log/billing/app.log,finding=none
+  time=2,file=/var/log/api/security.log,finding=none
+  time=3,file=/var/log/worker/app.log,finding=none
+  time=4,file=/var/log/scheduler/app.log,finding=none
+  ... (95 more)
+
+pipeline result:
+  original:     (rule-8@auth:1000:info:resolved=true, false)
+  output delta:
+head deltas: count=0
+
+all deltas: count=0
+
+  incremental:  (rule-8@auth:1000:info:resolved=true, false)
+  recomputed:   (rule-8@auth:1000:info:resolved=true, false)
+  matches:      true
+
+## 1% change: delete old events at front absorbed by dropWhile
+shape: del pos=0, count=100
+sample deleted events:
+  time=0,file=/var/log/auth/security.log,finding=some(privilege-escalation@auth:0:error:resolved=false)
+  time=1,file=/var/log/billing/app.log,finding=none
+  time=2,file=/var/log/api/app.log,finding=none
+  time=3,file=/var/log/worker/app.log,finding=none
+  time=4,file=/var/log/scheduler/app.log,finding=none
+  ... (95 more)
+
+pipeline result:
+  original:     (rule-8@auth:1000:info:resolved=true, false)
+  output delta:
+head deltas: count=0
+
+all deltas: count=0
+
+  incremental:  (rule-8@auth:1000:info:resolved=true, false)
+  recomputed:   (rule-8@auth:1000:info:resolved=true, false)
+  matches:      true

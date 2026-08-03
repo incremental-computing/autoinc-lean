@@ -1,5 +1,6 @@
-import Autoinc.Change
-
+module
+public import Autoinc.Change
+@[expose] public section
 /--
 Used for testing operators
 -/

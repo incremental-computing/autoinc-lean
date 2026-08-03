@@ -1,3 +1,5 @@
+module
+@[expose] public section
 -- 1. Helper: Pad strings to a specific width
 def padRight (s : String) (width : Nat) : String :=
   if s.length >= width then s

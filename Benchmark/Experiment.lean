@@ -1,7 +1,9 @@
-import Autoinc.Operator
-import Benchmark.Utils
-import Benchmark.Table
-import Benchmark.CSV
+module
+public import Autoinc.Operator
+public import Benchmark.Utils
+public import Benchmark.Table
+public import Benchmark.CSV
+@[expose] public section
 
 /-
   run experiements with
@@ -33,13 +35,11 @@ variable (input : α) (delta : Δα) [ToString Δα] [ToString Δβ]
 variable {σ} [ToString σ]
 variable (op : Operator α β Δα Δβ (StateT σ IO))
 
-def execIO : StateT σ IO Output := do
-  let input' := input ⨁ delta
-  -- dbg_trace "[delta input] {delta}"
-  -- set (σ:=σ) default
+@[noinline] def materialize [Monad m] (a : α) : m α := pure a
 
-  -- let t₀ ← IO.monoNanosNow
-  -- Initial computation
+def execIO : StateT σ IO Output := do
+  let input' ← materialize $ input ⨁ delta
+
   let initRes ← op.f input
   let t₁ ← IO.monoNanosNow
 
@@ -53,6 +53,9 @@ def execIO : StateT σ IO Output := do
 
   let incRes ← pure (initRes ⨁ outputDelta)
   let t₄ ← IO.monoNanosNow
+
+  let _ ← materialize input'
+
   -- dbg_trace "[delta output] {outputDelta}"
 
   let incTime := t₂ - t₁
@@ -131,7 +134,7 @@ def Case.exec' : StateT σ IO Unit := do
 def Case.execCSV : StateT σ IO Unit := do
   IO.println (toCSVString headers (List.singleton $ dumpRes case (← case.exec)))
 
-def Case.execAllCSV' (cases : List (Case α β Δα Δβ σ)) (caption : Option String := none) (i : Nat) : IO Unit := do
+def Case.execAllCSV' (cases : List (Case α β Δα Δβ σ))  (i : Nat) : IO Unit := do
   let action : StateT σ IO Unit := do
     let rows ← cases.mapM (
       fun case => do pure $ dumpRes case (← case.exec)

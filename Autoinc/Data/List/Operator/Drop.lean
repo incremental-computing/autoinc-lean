@@ -1,25 +1,8 @@
-import Autoinc.Partial
-import Autoinc.Lazy
-import Autoinc.Data.List.Change
-namespace List
-attribute [local grind cases] List.Forall₂ List Nat
-variable {α β : Type} (f : α → β → Prop)
-theorem forall₂_drop (xs : List α) (ys : List β) (n : Nat) :
-  List.Forall₂ f xs ys →
-  List.Forall₂ f (xs.drop n) (ys.drop n) := by
-  induction xs generalizing ys n with
-  | nil => simp_all; grind
-  | cons hd tl ih =>
-    intro h
-    match n with
-    | Nat.zero => simp_all
-    | Nat.succ n =>
-      match ys with
-      | [] => cases h
-      | _ :: _ => simp_all
-end List
-
-
+module
+public import Autoinc.Partial
+public import Autoinc.Lazy
+public import Autoinc.Data.List.Change
+public import Autoinc.Data.List.Lemmas
 
 namespace ΔList
 
@@ -69,12 +52,12 @@ variable [LazyMonadStateOf (List α) m]
 
 
 
-@[simp] def partial_op [Monad m] : PartialOperator (List α) Nat (List α) (ΔList α Δα) ΔNat ((ΔList α Δα)) m where
+@[simp] public def partial_op [Monad m] : PartialOperator (List α) Nat (List α) (ΔList α Δα) ΔNat ((ΔList α Δα)) m where
   f x n := do set (n, x.length); set x; pure (x.drop n)
   δf_1 := δf_1 m
   δf_2 := δf_2 m
 
-def op [Monad m] := (partial_op (α:=α) (Δα:=Δα) m).toOperator
+public def op [Monad m] := (partial_op (α:=α) (Δα:=Δα) m).toOperator
 
 variable [CM: ChangeMonad m] [LawfulChangeMonad m]
 variable [LawfulMonadStateOf (Nat × Nat) m]
@@ -89,11 +72,13 @@ theorem valid_1_ins (x : List α) (i : Nat) (xs : List α) (n : Nat) :
   | inl hv =>
     cmsimp
     rw [set_set_swap]
+    simp only [Change.valid]
     cmsimp
     split <;> cmsimp
   | inr hv =>
     cmsimp
     rw [set_set_swap]
+    simp only [Change.valid]
     cmsimp
     split <;> cmsimp <;> rw [set_set_swap] <;> cmsimp
     apply pure_2; grind
@@ -101,6 +86,7 @@ theorem valid_1_ins (x : List α) (i : Nat) (xs : List α) (n : Nat) :
 theorem valid_1_del (x : List α) (i k n : Nat) :
   Change.valid (Δα:=ΔList α Δα) x (del i k) → (partial_op (α:=α) (Δα:=Δα) m).f x n ⊢ (partial_op (α:=α) (Δα:=Δα) m).δf_1 (del i k) := by
     intro hv; cmsimp;
+    simp only [Change.valid]
     rw [set_set_swap] ; cmsimp
     rw [set_set_swap] ; cmsimp
     apply pure_2
@@ -110,6 +96,7 @@ attribute [local grind =] List.drop_of_length_le List.take_of_length_le
 theorem valid_1_upd (x : List α) (i n : Nat) (dxs : List Δα) :
   Change.valid (Δα:=ΔList α Δα) x (upd i dxs) → (partial_op (α:=α) (Δα:=Δα) m).f x n ⊢ (partial_op (α:=α) (Δα:=Δα) m).δf_1 (upd i dxs) := by
     intro hv; cmsimp;
+    simp only [Change.valid]
     rw [set_set_swap] ; cmsimp
     rw [set_set_swap] ; cmsimp
     apply pure_2
@@ -135,7 +122,7 @@ theorem valid_1_upd (x : List α) (i n : Nat) (dxs : List Δα) :
         have h_1 : n + (i - n) = n := by omega
         have h_2 : n + (dxs.length - (n - i)) = i + dxs.length := by omega
         simp_all
-        obtain h_3 := List.forall₂_drop _ _ _ (n - i) h₂
+        obtain h_3 := List.forall₂_drop (n - i) h₂
         simp_all [List.drop_drop]
       · simp_all
       · simp_all
@@ -143,7 +130,6 @@ theorem valid_1_upd (x : List α) (i n : Nat) (dxs : List Δα) :
         simp_all [List.take_drop]
         have h_2 : n - i = 0 := by omega
         simp_all
-        right
         omega
 
 theorem valid_1 : (partial_op (α:=α) (Δα:=Δα) m).valid_1 := by
@@ -156,6 +142,7 @@ theorem valid_1 : (partial_op (α:=α) (Δα:=Δα) m).valid_1 := by
 theorem correct_1_ins (x : List α) (i : Nat) (xs : List α) (n : Nat) (hv :
   Change.valid (Δα:=ΔList α Δα) x (ins i xs)) : (partial_op (α:=α) (Δα:=Δα) m).f x n ⨁ (partial_op (α:=α) (Δα:=Δα) m).δf_1 (ins i xs) = (partial_op (α:=α) (Δα:=Δα) m).f (Change.patch (Δα:=ΔList α Δα) x (ins i xs)) n := by
     cmsimp
+    simp only [Change.patch]
     rw [set_set_swap] ; cmsimp
     split
     · rw [set_set_swap]; cmsimp; solve_monad_eq; grind
@@ -207,6 +194,7 @@ theorem correct_1_ins (x : List α) (i : Nat) (xs : List α) (n : Nat) (hv :
 theorem correct_1_del (x : List α) (i n k : Nat) (hv :
   Change.valid (Δα:=ΔList α Δα) x (del i k)) : (partial_op (α:=α) (Δα:=Δα) m).f x n ⨁ (partial_op (α:=α) (Δα:=Δα) m).δf_1 (del i k) = (partial_op (α:=α) (Δα:=Δα) m).f (Change.patch (Δα:=ΔList α Δα) x (del i k)) n :=
   by
+    simp only [Change.patch]
     cmsimp;
     rw [set_set_swap] ; cmsimp
     rw [set_set_swap] ; cmsimp
@@ -238,7 +226,7 @@ theorem correct_1_del (x : List α) (i n k : Nat) (hv :
         have : n - i = 0 := by omega
         simp_all
         by_cases h₃ : k ≤ x.length - n
-        · simp_all; congr 1; omega
+        · simp_all; omega
         · simp_all
           have : min k (x.length - n) = x.length - n := by omega
           simp_all
@@ -246,6 +234,7 @@ theorem correct_1_del (x : List α) (i n k : Nat) (hv :
 theorem correct_1_upd (x : List α) (i : Nat) (dxs : List Δα) (hv :
   Change.valid (Δα:=ΔList α Δα) x (upd i dxs)) : (partial_op (α:=α) (Δα:=Δα) m).f x n ⨁ (partial_op (α:=α) (Δα:=Δα) m).δf_1 (upd i dxs) = (partial_op (α:=α) (Δα:=Δα) m).f (Change.patch (Δα:=ΔList α Δα) x (upd i dxs)) n :=
   by
+    simp only [Change.patch]
     simp_all
     cmsimp
     rw [set_set_swap] ; cmsimp
@@ -278,10 +267,11 @@ theorem correct_1 : (partial_op (α:=α) (Δα:=Δα) m).correct_1 := by
 
 theorem valid_2 : (partial_op (α:=α) (Δα:=Δα) m).valid_2 := by
   intro x y dy hv
+  simp only [Change.valid]
   cases dy with
   | inc a =>
     cmsimp;
-    rw [set_set_swap] ; cmsimp
+    rw [set_set_swap] ;  cmsimp
     rw [set_set_swap] ; cmsimp
     apply pure_2; grind
   | dec a =>
@@ -289,6 +279,7 @@ theorem valid_2 : (partial_op (α:=α) (Δα:=Δα) m).valid_2 := by
 
 theorem correct_2 : (partial_op (α:=α) (Δα:=Δα) m).correct_2 := by
   intro x y dy hv
+  simp only [Change.patch]
   cases dy with
   | inc a =>
     cmsimp;
@@ -306,13 +297,13 @@ theorem correct_2 : (partial_op (α:=α) (Δα:=Δα) m).correct_2 := by
     rw [this, List.take_append_drop]
 
 
-def partial_spec : (partial_op (α:=α) (Δα:=Δα) m).spec where
+theorem partial_spec : (partial_op (α:=α) (Δα:=Δα) m).spec where
   valid_1 := valid_1 m
   valid_2 := valid_2 m
   correct_1 := correct_1 m
   correct_2 := correct_2 m
 
-def spec := PartialOperator.toOperatorSpec (partial_op (α:=α) (Δα:=Δα) m) (partial_spec m)
+public theorem spec : Operator.spec m (op (α:=α) (Δα:=Δα) m) := PartialOperator.toOperatorSpec (partial_op (α:=α) (Δα:=Δα) m) (partial_spec m)
 
 
 

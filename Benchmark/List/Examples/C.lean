@@ -1,10 +1,11 @@
-import Autoinc.Combinator
-import Autoinc.Data.Seq.Operator
-import Autoinc.Data.Nat.Operator
-import Autoinc.Data.List.Operator
-import Benchmark.ExperimentReaderT
-import Benchmark.List.Random
-import AssertCmd
+module
+public import Autoinc.Combinator
+public import Autoinc.Data.Seq.Operator
+public import Autoinc.Data.Nat.Operator
+public import Autoinc.Data.List.Operator
+public import Benchmark.ExperimentReaderT
+public import Benchmark.List.Random
+@[expose] public section
 open ExperimentReaderT
 namespace Example3
 /- drop -> take -> all -/
@@ -90,7 +91,7 @@ abbrev input := ((input₁, input₂), input₃)
 
 instance : SizeOf A where
   sizeOf _ := 9000
-def buildCase (id : Nat) (description : String) (genChange : StdGen → Nat → ΔA) (pred : Nat → Bool) (rep:Nat:=100) : Case A B ΔA ΔB Env (Nat → Bool) where
+def buildCase (id : Nat) (description : String) (genChange : StdGen → Nat → ΔA) (rep:Nat:=100) : Case A B ΔA ΔB Env (Nat → Bool) where
   op := op
   id := id
   description := description
@@ -117,7 +118,6 @@ def case_1 :=
     1
     "insert elements inside the list being taken (all true)"
     (fun g size => randIns 3001 4000 size g |> (·.1) |> ΔProd.first_1)
-    (fun x => x > 1000)
 
 /-
 Case 2 and 3: delete elements outside the list being taken,
@@ -130,7 +130,6 @@ def case_2 :=
     2
     "delete elements outside the list being taken (all true)"
     (fun g size => randDel 7000 8000 size g |> (·.1) |> ΔProd.first_1)
-    (fun x => x > 1000)
 
 
 def case_3 :=
@@ -138,7 +137,6 @@ def case_3 :=
     3
     "delete elements outside the list being taken (all true)"
     (fun g size => randDel 1000 2000 size g |> (·.1) |> ΔProd.first_1)
-    (fun x => x > 1000)
 
 
 /-
@@ -152,14 +150,12 @@ def case_4 :=
     4
     "insert elements outside the list being taken (all true)"
     (fun g size => randIns 7000 8000 size g |> (·.1) |> ΔProd.first_1)
-    (fun x => x > 1000)
 
 def case_5 :=
   buildCase
     5
     "insert elements outside the list being taken (all true)"
     (fun g size => randIns 1001 2000 size g |> (·.1) |> ΔProd.first_1)
-    (fun x => x > 1000)
 
 
 /-
@@ -173,7 +169,6 @@ def case_6 :=
     6
     "delete elements inside the list being taken (all true)"
     (fun g size => randDel 3001 4000 size g |> (·.1) |> ΔProd.first_1)
-    (fun x => x > 1000)
 
 
 
@@ -188,7 +183,6 @@ def case_7 :=
     7
     "insert elements inside the list being taken"
     (fun g size => randIns 3001 4000 size g |> (·.1) |> ΔProd.first_1)
-    (fun x => x % 2 == 0)
 
 /-
 Case 8 and 9: delete elements outside the list being taken,
@@ -201,7 +195,6 @@ def case_8 :=
     8
     "delete elements outside the list being taken "
     (fun g size => randDel 7000 8000 size g |> (·.1) |> ΔProd.first_1)
-    (fun x => x % 2 == 0)
 
 
 def case_9 :=
@@ -209,7 +202,6 @@ def case_9 :=
     9
     "delete elements outside the list being taken "
     (fun g size => randDel 1000 2000 size g |> (·.1) |> ΔProd.first_1)
-    (fun x => x % 2 == 0)
 
 
 /-
@@ -223,14 +215,12 @@ def case_10 :=
     4
     "insert elements outside the list being taken"
     (fun g size => randIns 7000 8000 size g |> (·.1) |> ΔProd.first_1)
-    (fun x => x % 2 == 0)
 
 def case_11 :=
   buildCase
     11
     "insert elements outside the list being taken (all true)"
     (fun g size => randIns 1001 2000 size g |> (·.1) |> ΔProd.first_1)
-    (fun x => x % 2 == 0)
 
 
 /-
@@ -244,7 +234,6 @@ def case_12 :=
     12
     "delete elements inside the list being taken (all true)"
     (fun g size => randDel 3001 4000 size g |> (·.1) |> ΔProd.first_1)
-    (fun x => x % 2 == 0)
 
 
 

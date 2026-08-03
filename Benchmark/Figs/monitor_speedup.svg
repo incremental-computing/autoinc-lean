@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="500" viewBox="0 0 1280 500">
+<style>
+      text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #222; }
+      .title { font-size: 17px; font-weight: 700; }
+      .axis { font-size: 13px; font-weight: 600; }
+      .tick { font-size: 10px; fill: #555; }
+      .label { font-size: 8px; fill: #333; }
+      .bar-label { font-size: 11px; font-weight: 600; fill: #222; }
+      .legend { font-size: 10.5px; }
+      .legend-title { font-size: 11px; font-weight: 700; }
+      .panel-title { font-size: 12px; font-weight: 700; }
+      .scale-note { font-size: 10px; fill: #666; }
+    </style>
+<text x="640.00" y="24.00" text-anchor="middle" class="title">Monitor benchmark speedup</text>
+<text x="640.00" y="42.00" text-anchor="middle" class="scale-note">recomputation time / incremental time; higher is better</text>
+<text x="80.00" y="402.00" text-anchor="end" class="tick">10<tspan baseline-shift="super" font-size="70%">0</tspan></text>
+<text x="80.00" y="299.19" text-anchor="end" class="tick">10<tspan baseline-shift="super" font-size="70%">1</tspan></text>
+<text x="80.00" y="196.38" text-anchor="end" class="tick">10<tspan baseline-shift="super" font-size="70%">2</tspan></text>
+<text x="80.00" y="93.57" text-anchor="end" class="tick">10<tspan baseline-shift="super" font-size="70%">3</tspan></text>
+<line x1="90.00" y1="398.00" x2="1250.00" y2="398.00" stroke="#222" stroke-width="1.1"/>
+<line x1="90.00" y1="70.00" x2="90.00" y2="398.00" stroke="#222" stroke-width="1.1"/>
+<rect x="132.92" y="142.20" width="41.76" height="255.80" fill="#1f77b4"/>
+<text x="153.80" y="135.20" text-anchor="middle" class="bar-label" transform="rotate(-45 153.80 135.20)">308</text>
+<rect x="185.12" y="206.61" width="41.76" height="191.39" fill="#ff7f0e"/>
+<text x="206.00" y="199.61" text-anchor="middle" class="bar-label" transform="rotate(-45 206.00 199.61)">72.7</text>
+<rect x="237.32" y="236.85" width="41.76" height="161.15" fill="#2ca02c"/>
+<text x="258.20" y="229.85" text-anchor="middle" class="bar-label" transform="rotate(-45 258.20 229.85)">36.9</text>
+<text x="206.00" y="420.00" text-anchor="middle" class="tick">ins @ prefix</text>
+<rect x="364.92" y="194.23" width="41.76" height="203.77" fill="#1f77b4"/>
+<text x="385.80" y="187.23" text-anchor="middle" class="bar-label" transform="rotate(-45 385.80 187.23)">96.0</text>
+<rect x="417.12" y="254.39" width="41.76" height="143.61" fill="#ff7f0e"/>
+<text x="438.00" y="247.39" text-anchor="middle" class="bar-label" transform="rotate(-45 438.00 247.39)">24.9</text>
+<rect x="469.32" y="282.19" width="41.76" height="115.81" fill="#2ca02c"/>
+<text x="490.20" y="275.19" text-anchor="middle" class="bar-label" transform="rotate(-45 490.20 275.19)">13.4</text>
+<text x="438.00" y="420.00" text-anchor="middle" class="tick">ins @ suffix</text>
+<rect x="596.92" y="96.24" width="41.76" height="301.76" fill="#1f77b4"/>
+<text x="617.80" y="89.24" text-anchor="middle" class="bar-label" transform="rotate(-45 617.80 89.24)">861</text>
+<rect x="649.12" y="96.35" width="41.76" height="301.65" fill="#ff7f0e"/>
+<text x="670.00" y="89.35" text-anchor="middle" class="bar-label" transform="rotate(-45 670.00 89.35)">859</text>
+<rect x="701.32" y="98.53" width="41.76" height="299.47" fill="#2ca02c"/>
+<text x="722.20" y="91.53" text-anchor="middle" class="bar-label" transform="rotate(-45 722.20 91.53)">818</text>
+<text x="670.00" y="420.00" text-anchor="middle" class="tick">del @ prefix</text>
+<rect x="828.92" y="284.09" width="41.76" height="113.91" fill="#1f77b4"/>
+<text x="849.80" y="277.09" text-anchor="middle" class="bar-label" transform="rotate(-45 849.80 277.09)">12.8</text>
+<rect x="881.12" y="286.33" width="41.76" height="111.67" fill="#ff7f0e"/>
+<text x="902.00" y="279.33" text-anchor="middle" class="bar-label" transform="rotate(-45 902.00 279.33)">12.2</text>
+<rect x="933.32" y="296.93" width="41.76" height="101.07" fill="#2ca02c"/>
+<text x="954.20" y="289.93" text-anchor="middle" class="bar-label" transform="rotate(-45 954.20 289.93)">9.6</text>
+<text x="902.00" y="420.00" text-anchor="middle" class="tick">del @ suffix</text>
+<rect x="1060.92" y="269.75" width="41.76" height="128.25" fill="#1f77b4"/>
+<text x="1081.80" y="262.75" text-anchor="middle" class="bar-label" transform="rotate(-45 1081.80 262.75)">17.7</text>
+<rect x="1113.12" y="335.27" width="41.76" height="62.73" fill="#ff7f0e"/>
+<text x="1134.00" y="328.27" text-anchor="middle" class="bar-label" transform="rotate(-45 1134.00 328.27)">4.1</text>
+<rect x="1165.32" y="364.81" width="41.76" height="33.19" fill="#2ca02c"/>
+<text x="1186.20" y="357.81" text-anchor="middle" class="bar-label" transform="rotate(-45 1186.20 357.81)">2.1</text>
+<text x="1134.00" y="420.00" text-anchor="middle" class="tick">update</text>
+<rect x="1132.00" y="52.00" width="108.00" height="81.00" fill="#ffffff" stroke="#dddddd" stroke-width="1" rx="2"/>
+<text x="1140.00" y="68.00" class="legend-title">Change Size</text>
+<rect x="1144.00" y="71.00" width="12.00" height="12.00" fill="#1f77b4"/>
+<text x="1162.00" y="82.00" class="legend">1%</text>
+<rect x="1144.00" y="89.00" width="12.00" height="12.00" fill="#ff7f0e"/>
+<text x="1162.00" y="100.00" class="legend">5%</text>
+<rect x="1144.00" y="107.00" width="12.00" height="12.00" fill="#2ca02c"/>
+<text x="1162.00" y="118.00" class="legend">10%</text>
+<text x="670.00" y="495.00" text-anchor="middle" class="axis">change type</text>
+<text x="22.00" y="234.00" class="axis" transform="rotate(-90 22 234.00)">speedup = RC / IC (log scale)</text>
+</svg>

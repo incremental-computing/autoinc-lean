@@ -1,11 +1,12 @@
-import Autoinc.Combinator
-import Autoinc.Data.Seq.Operator
-import Autoinc.Data.Nat.Operator
-import Benchmark.Utils
-import Benchmark.Experiment
-import Benchmark.List.Random
-import Benchmark.List.Operators
-import AssertCmd
+module
+public import Autoinc.Combinator
+public import Autoinc.Data.Seq.Operator
+public import Autoinc.Data.Nat.Operator
+public import Benchmark.Experiment
+public import Benchmark.List.Random
+public import Benchmark.Utils
+public import Autoinc.Data.List.Operator
+@[expose] public section
 
 
 namespace Example2

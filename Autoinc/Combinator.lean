@@ -1,11 +1,13 @@
 /-
 A libray of operator combinators.
 -/
-import Autoinc.Operator
-import Autoinc.Data.Product.Change
-import Autoinc.Data.List.Change
-import Autoinc.Partial
+module
+public import Autoinc.Operator
+public import Autoinc.Data.Product.Change
+public import Autoinc.Data.List.Change
+public import Autoinc.Partial
 
+@[expose] public section
 
 namespace Operator
 
@@ -68,6 +70,7 @@ def toSeq (op : Operator α β Δα Δβ m)
   f := op.f
   Δf := List.mapM op.Δf
 
+section
 variable {n : Type → Type} [Monad n]
 def mapMonad (map : ∀ {x}, m x → n x)
   (op : Operator α β Δα Δβ m) : Operator α β Δα Δβ n where
@@ -76,6 +79,17 @@ def mapMonad (map : ∀ {x}, m x → n x)
 
 def lift [MonadLiftT m n] (op : Operator α β Δα Δβ m) : Operator α β Δα Δβ n :=
   op.mapMonad liftM
+end
+
+
+
+def fork (op₁ : Operator α β Δα Δβ m)
+         (op₂ : Operator α γ Δα Δγ m) : Operator α (β × γ) Δα (Δβ × Δγ) m where
+  f x := (· , ·) <$> op₁.f x <*> op₂.f x
+  Δf dx := (· , ·) <$> op₁.Δf dx <*> op₂.Δf dx
+
+infix: 60 " &&&& " => fork
+
 
 end Operator
 
@@ -99,10 +113,6 @@ def mapMonad {n : Type → Type} [Monad n] (map : ∀ {x}, m x → n x)
   δf_2 Δy := map (op.δf_2 Δy)
 end PartialOperator
 
--- 1. TYPE TAGS
--- A thin wrapper that creates unique types for each layer (0, 1, 2...)
-
-
 
 
 
@@ -116,6 +126,18 @@ def zoom [Monad m] (lens : Lens σ α) (action : StateT α m β) : StateT σ m �
   let (b, a') ← action.run (lens.get a)
   set (lens.set (← get) a')
   pure b
+
+def Lens.bimap (f : σ₁ → σ₂) (g : σ₂ → σ₁) (lens : Lens ω σ₁) : Lens ω σ₂ where
+  get w := f (lens.get w)
+  set w s₂ := lens.set w (g s₂)
+
+def Lens.strict (lens : Lens ω (Thunk σ)) : Lens ω σ :=
+  lens.bimap (Thunk.get) (Thunk.pure)
+
+
+def liftOp m [Monad m] [Monad m'] [MonadLiftT m m'] (op : Operator α β Δα Δβ m) : Operator α β Δα Δβ m' where
+  f x := monadLift (op.f x)
+  Δf dx := monadLift (op.Δf dx)
 end
 
 -- structure Lens.spec (lens : Lens σ α) where

@@ -1,11 +1,13 @@
-import Autoinc.Combinator
-import Autoinc.Data.Seq.Operator
-import Autoinc.Data.Nat.Operator
-import Benchmark.List.Operators
-import Benchmark.Utils
-import Benchmark.ExperimentReaderT
-import Benchmark.List.Random
-import AssertCmd
+module
+public import Autoinc.Combinator
+public import Autoinc.Data.Seq.Operator
+public import Autoinc.Data.Nat.Operator
+public import Autoinc.Data.List.Operator
+public import Benchmark.Utils
+public import Benchmark.ExperimentReaderT
+public import Benchmark.List.Random
+@[expose] public section
+
 open ExperimentReaderT
 
 namespace Example4

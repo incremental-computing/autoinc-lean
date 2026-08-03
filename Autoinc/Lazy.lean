@@ -1,5 +1,7 @@
-import Batteries.Control.LawfulMonadState
+module
+public import Batteries.Control.LawfulMonadState
 
+@[expose] public section
 class LazyMonadStateOf (σ : Type) (m : Type → Type)
     extends MonadStateOf σ m where
   lazyModify : (σ → σ) → m PUnit
@@ -42,6 +44,9 @@ instance {m σ₁ σ₂} [Monad m] : MonadStateOf σ₁ (LazyStateT₂ σ₁ σ�
     let (a, s₁) := f t₁.get
     StateT.set (Thunk.pure s₁, t₂)
     return a
+
+instance [Monad m] [LazyMonadStateOf σ m] : LazyMonadStateOf σ (ExceptT ε m) where
+  lazyModify f : ExceptT ε m PUnit := ExceptT.lift (lazyModify f)
 
 instance {m σ₁ σ₂} [Monad m] : LazyMonadStateOf σ₁ (LazyStateT₂ σ₁ σ₂ m) where
   lazyModify f := do
@@ -291,8 +296,7 @@ instance : IndependentStates σ₂ σ₁ m where
   set_left_get_right_comm s₁ := by grind
   set_set_comm s₁ s₂ := by grind
 
-
-@[simp] theorem set_set_get {β} [LawfulMonadStateOf σ₁ m] (x : σ₁) (y : σ₂) (k : σ₁ → m β) :
+@[simp] theorem set_set_get₁ {β} [LawfulMonadStateOf σ₁ m] (x : σ₁) (y : σ₂) (k : σ₁ → m β) :
   (do set (x : σ₁); set y; let x_1 ← getThe σ₁; k x_1) = (do set x; set y; k x) := by
   conv =>
     lhs
@@ -300,6 +304,15 @@ instance : IndependentStates σ₂ σ₁ m where
       rhs
       conv => rw [←bind_assoc, set_left_get_right_comm]
   simp
+omit [LawfulMonad m] [IndependentStates σ₁ σ₂ m] in
+@[simp] theorem set_set_get₂ {β} [LawfulMonadStateOf σ₂ m] (x : σ₁) (y : σ₂) (k : σ₂ → m β) :
+  (do set (x : σ₁); set y; let x_2 ← getThe σ₂; k x_2) = (do set x; set y; k y) := by
+  conv =>
+    lhs
+    conv => rhs; intro; simp [getThe]
+
+
+
 omit [LawfulMonad m] in
 @[simp] theorem set_getThe {β} [LawfulMonadStateOf σ₁ m] (x : σ₁) (k : σ₁ → m β) :
   (do set (x : σ₁); let x_1 ← getThe σ₁; k x_1) = (do set x; k x) := by
@@ -315,6 +328,15 @@ omit [LawfulMonad m] in
 theorem set_set_swap (s₁ : σ₁) (s₂ : σ₂) (mx : m α) :
     (do set s₁; set s₂; mx) = (do set s₂; set s₁; mx) := by
     simp [←bind_assoc, set_set_comm]
+
+syntax "swap_sets" : tactic
+macro_rules
+| `(tactic| swap_sets) =>
+  `(tactic|
+    first
+    | rw [set_set_swap]
+    | conv => lhs; rw [set_set_swap]
+    | conv => rhs; rw [set_set_swap])
 
 @[simp]theorem set_set_set [LawfulMonadStateOf σ₁ m] [LawfulMonadStateOf σ₂ m] (s₁ : σ₁) (s₂ : σ₂) (s₃ : σ₁) (mx : m α) :
   (do set (m:=m) s₁; set (m:=m) s₂; set (m:=m) s₃; mx) = (do set s₂; set s₃; mx) := by

@@ -1,5 +1,6 @@
-import Autoinc.Change
-
+module
+public import Autoinc.Change
+@[expose] public section
 /-- change representation for Nat -/
 inductive ΔNat : Type where
   | inc : Nat → ΔNat
@@ -19,11 +20,11 @@ instance NatChange : Change Nat ΔNat where
   | ΔNat.inc _ => True
   | ΔNat.dec m => n ≥ m
 
-@[simp, grind] theorem NatChange.valid_inc (n dn : Nat) : n ⊢ ΔNat.inc dn := by simp [Change.valid]
-@[simp, grind] theorem NatChange.valid_dec {n dn : Nat} : n ≥ dn → n ⊢ ΔNat.dec dn := by simp_all [Change.valid]
-@[grind] theorem NatChange.valid_dec_elim {n dn : Nat} : n ⊢ ΔNat.dec dn → n ≥ dn := by simp_all [Change.valid]
-@[simp, grind] theorem NatChange.patch_inc (n dn : Nat) : Change.patch n (ΔNat.inc dn) = n + dn := rfl
-@[simp, grind] theorem NatChange.patch_dec (n dn : Nat) : Change.patch n (ΔNat.dec dn) = n - dn := rfl
+@[simp, grind .] theorem NatChange.valid_inc (n dn : Nat) : n ⊢ ΔNat.inc dn := by simp [Change.valid]
+@[simp, grind .] theorem NatChange.valid_dec {n dn : Nat} : n ≥ dn → n ⊢ ΔNat.dec dn := by simp_all [Change.valid]
+@[grind .] theorem NatChange.valid_dec_elim {n dn : Nat} : n ⊢ ΔNat.dec dn → n ≥ dn := by simp_all [Change.valid]
+@[simp, grind .] theorem NatChange.patch_inc (n dn : Nat) : Change.patch n (ΔNat.inc dn) = n + dn := rfl
+@[simp, grind .] theorem NatChange.patch_dec (n dn : Nat) : Change.patch n (ΔNat.dec dn) = n - dn := rfl
 
 @[simp] def NatChange.concat (d1 d2 : ΔNat) : ΔNat :=
   match d1, d2 with

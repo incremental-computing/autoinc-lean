@@ -1,37 +1,40 @@
-import Autoinc.Partial
-import Autoinc.Data.Int.Change
+module
+public import Autoinc.Partial
+public import Autoinc.Data.Int.Change
+import Autoinc.Data.Tactic
 
 namespace ΔInt
 namespace Add
 variable (m : Type → Type)
 
-@[simp] def partial_op [Monad m] : PartialOperator Int Int Int ΔInt ΔInt ΔInt m where
+@[simp, expose] public def partial_op [Monad m] : PartialOperator Int Int Int ΔInt ΔInt ΔInt m where
   f a b := pure (a + b)
   δf_1 := pure
   δf_2 := pure
 
+@[expose] public def op [Monad m] := (partial_op m).toOperator
+
 variable [ChangeMonad m] [LawfulChangeMonad m]
 
 theorem valid_1 : (partial_op m).valid_1 := by
-  intro x y dx h ; simp_all
+  dop_simp_valid partial_op !
 
 theorem valid_2 : (partial_op m).valid_2 := by
-  intro x y dy h ; simp_all
+  dop_simp_valid partial_op !
 
 theorem correct_1 : (partial_op m).correct_1 := by
-  intro x y dx h ; simp_all ; grind
+  dop_simp_correct partial_op !
 
 theorem correct_2 : (partial_op m).correct_2 := by
-  intros x y dy h ; simp_all ; grind
+  dop_simp_correct partial_op !
 
-def partial_spec : (partial_op m).spec where
+theorem partial_spec : (partial_op m).spec where
   valid_1 := valid_1 m
   valid_2 := valid_2 m
   correct_1 := correct_1 m
   correct_2 := correct_2 m
-def op [Monad m] := (partial_op m).toOperator
 
-def spec := PartialOperator.toOperatorSpec (partial_op m) (partial_spec m)
+public theorem spec : Operator.spec m (op m) := PartialOperator.toOperatorSpec (partial_op m) (partial_spec m)
 
 
 end Add

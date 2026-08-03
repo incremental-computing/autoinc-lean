@@ -1,4 +1,5 @@
-# autoinc-lean
+# autoinc
+
 
 ## Overview
 
@@ -10,15 +11,14 @@ The strategy of `autoinc-lean` for incrementalizing programs is called *differen
 
 ## Installation
 
-This project is known to compile with Lean v4.27.0-rc1. 
+This project is known to compile with Lean v4.32.0. 
 Please read [this](https://lean-lang.org/install/) website to install lean in your computer.
 After that, you may run the following commands to install dependencies and compile this project:
 
+```bash
+lake --keep-toolchain update
+lake build
 ```
-$ lake exe cache get
-$ lake build
-```
-
 
 
 We have only tested the installation on MacOS, but we expect it to work on Linux and Windows systems as well.
@@ -66,9 +66,11 @@ This operator uses a `Nat` state (the length of original input) to compute the o
 - `./Autoinc/Lazy.lean`: definition and laws of lazy state monad 
 - `./Autoinc/Combinator.lean`: combinators for differential operators
 - `./Autoinc/Data/*`: change structure and differential operators for different data types
+- `./Autoinc/Language/*`: standard and differential semantics for a stack language, with a from-scratch consistency proof of the differential semantics
 - `./Benchmark/*`: microbenchmarks for measuring the performance of list differential operators
   - `./Benchmark/List/Examples/*.lean`: incremental computation built with monadic list differential operators
   - `./Benchmark/Main.lean`: entry of benchmark, the command to run the benchmark: `lake -q exe benchmark`
+  - `./Autoinc/Tutorial.lean`: a tutorial for developing differential operators
 
 
 
@@ -77,7 +79,8 @@ This operator uses a `Nat` state (the length of original input) to compute the o
 The development of `autoinc-lean` is lead by the [PL Team](https://pl.ipd.kit.edu/index.php) from KIT under the ERC project "AutoInc: Asymptotic Speedups for Free through Automatic Incremental Computing" ([link](https://incremental.dev/)).
 This repository serves as a snapshot to showcase the current progress, which is why it contains only a single commit. If you are interested, we warmly welcome you to contact the developers. The current contributors are:
 
-- [Sebastian Erdweg](https://github.com/seba--)
-- [Runqing Xu](https://github.com/runqingxu)
-- [Iain Moncrief](https://github.com/iainmon)
-- [Oliver Enes](https://github.com/eneoli)
+- [@Sebastian Erdweg](https://github.com/seba--)
+- [@Runqing Xu](https://github.com/runqingxu)
+- [@Mo Bitar](https://github.com/mo8it)
+- [@Oliver Enes](https://github.com/eneoli)
+- [@Iain Moncrief](https://github.com/iainmon)

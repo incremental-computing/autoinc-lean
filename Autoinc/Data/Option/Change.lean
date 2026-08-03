@@ -1,5 +1,6 @@
-import Autoinc.Change
-
+module
+public import Autoinc.Change
+@[expose] public section
 /-- change representation for Option -/
 inductive ΔOption (α Δα : Type) : Type where
   | noc : ΔOption α Δα

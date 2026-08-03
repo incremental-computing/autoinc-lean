@@ -1,4 +1,7 @@
-import Autoinc.Change
+module
+public import Autoinc.Change
+
+@[expose] public section
 
 /-- change representation for Product -/
 inductive ΔProd (Δα Δβ : Type) : Type where
@@ -29,35 +32,50 @@ instance ProdChange (α β : Type) (Δα Δβ : Type) [Change α Δα] [Change �
     | (a, b) => (a ⨁ da, b ⨁ db)
   valid := ProdChange.valid
 
-@[simp, grind] theorem ProdChange.valid_1 {α β : Type} {Δα Δβ : Type} [Change α Δα] [Change β Δβ]
+theorem ProdChange.valid_1 {α β : Type} {Δα Δβ : Type} [Change α Δα] [Change β Δβ]
   (p : α × β) (da : Δα) :
   p.1 ⊢ da ↔ p ⊢ (ΔProd._1 da : ΔProd Δα Δβ) := by simp [Change.valid]
-@[grind] theorem ProdChange.valid_1_elim {α β : Type} {Δα Δβ : Type} [Change α Δα] [Change β Δβ]
+theorem ProdChange.valid_1_elim {α β : Type} {Δα Δβ : Type} [Change α Δα] [Change β Δβ]
   (p : α × β) (da : Δα) :
   p ⊢ (ΔProd._1 da : ΔProd Δα Δβ) → p.1 ⊢ da := by simp [Change.valid]
-@[simp, grind] theorem ProdChange.valid_2 {α β : Type} {Δα Δβ : Type} [Change α Δα] [Change β Δβ]
+theorem ProdChange.valid_2 {α β : Type} {Δα Δβ : Type} [Change α Δα] [Change β Δβ]
   (p : α × β) (db : Δβ) :
   p.2 ⊢ db ↔ p ⊢ (ΔProd._2 db : ΔProd Δα Δβ) := by simp [Change.valid]
-@[grind] theorem ProdChange.valid_2_elim {α β : Type} {Δα Δβ : Type} [Change α Δα] [Change β Δβ]
+theorem ProdChange.valid_2_elim {α β : Type} {Δα Δβ : Type} [Change α Δα] [Change β Δβ]
   (p : α × β) (db : Δβ) :
   p ⊢ (ΔProd._2 db : ΔProd Δα Δβ) → p.2 ⊢ db := by simp [Change.valid]
-@[grind] theorem ProdChange.valid_1_2 {α β : Type} {Δα Δβ : Type} [Change α Δα] [Change β Δβ]
+theorem ProdChange.valid_1_2 {α β : Type} {Δα Δβ : Type} [Change α Δα] [Change β Δβ]
   (p : α × β) (da : Δα) (db : Δβ) :
   (p.1 ⊢ da ∧ p.2 ⊢ db) ↔ p ⊢ (ΔProd._1_2 da db : ΔProd Δα Δβ) := by simp [Change.valid]
-@[grind] theorem ProdChange.valid_1_2_elim {α β : Type} {Δα Δβ : Type} [Change α Δα] [Change β Δβ]
+theorem ProdChange.valid_1_2_elim {α β : Type} {Δα Δβ : Type} [Change α Δα] [Change β Δβ]
   (p : α × β) (da : Δα) (db : Δβ) :
   p ⊢ (ΔProd._1_2 da db : ΔProd Δα Δβ) → (p.1 ⊢ da ∧ p.2 ⊢ db) := by simp [Change.valid]
-@[simp, grind] theorem ProdChange.patch_1 {α β : Type} {Δα Δβ : Type} [Change α Δα] [Change β Δβ]
+@[simp] theorem ProdChange.patch_1 {α β : Type} {Δα Δβ : Type} [Change α Δα] [Change β Δβ]
   (p : α × β) (da : Δα) :
   p ⨁ (ΔProd._1 da : ΔProd Δα Δβ) = (p.1 ⨁ da, p.2) := by simp [Change.patch]
-@[simp, grind] theorem ProdChange.patch_2 {α β : Type} {Δα Δβ : Type} [Change α Δα] [Change β Δβ]
+@[simp] theorem ProdChange.patch_2 {α β : Type} {Δα Δβ : Type} [Change α Δα] [Change β Δβ]
   (p : α × β) (db : Δβ) :
   p ⨁ (ΔProd._2 db : ΔProd Δα Δβ) = (p.1, p.2 ⨁ db) := by simp [Change.patch]
-@[simp, grind] theorem ProdChange.patch_1_2 {α β : Type} {Δα Δβ : Type} [Change α Δα] [Change β Δβ]
+@[simp] theorem ProdChange.patch_1_2 {α β : Type} {Δα Δβ : Type} [Change α Δα] [Change β Δβ]
   (p : α × β) (da : Δα) (db : Δβ) :
   p ⨁ (ΔProd._1_2 da db : ΔProd Δα Δβ) = (p.1 ⨁ da, p.2 ⨁ db) := by simp [Change.patch]
+open ProdChange in
+attribute [grind .]
+  valid_1
+  valid_1_elim
+  valid_2
+  valid_2_elim
+  valid_1_2
+  valid_1_2_elim
+  patch_1
+  patch_2
+  patch_1_2
 
-@[simp] def ProductChange.invert {α β : Type} {Δα Δβ : Type}
+
+
+
+
+@[simp, grind .] def ProductChange.invert {α β : Type} {Δα Δβ : Type}
   [C₁ : ChangeInversion α Δα] [C₂ : ChangeInversion β Δβ] :
     ΔProd Δα Δβ → ΔProd Δα Δβ
     | ΔProd._1 Δx => ΔProd._1 (C₁.invert Δx)
@@ -66,7 +84,7 @@ instance ProdChange (α β : Type) (Δα Δβ : Type) [Change α Δα] [Change �
 
 instance (α β : Type) (Δα Δβ : Type)
   [C₁ : ChangeInversion α Δα] [C₂ : ChangeInversion β Δβ] : ChangeInversion (α × β) (ΔProd Δα Δβ) where
-  invert := ProductChange.invert
+  invert := ProductChange.invert (C₁ := C₁) (C₂ := C₂)
   valid_invert : ∀ (t : α × β) (Δt : ΔProd Δα Δβ),
     t ⊢ Δt → t ⨁ Δt ⊢ ProductChange.invert Δt := by
     simp ; intros ; split at * <;> simp at *

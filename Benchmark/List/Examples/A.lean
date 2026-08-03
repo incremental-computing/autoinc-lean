@@ -1,7 +1,9 @@
-import Autoinc.Combinator
-import Autoinc.Data.List.Operator
-import Benchmark.Experiment
-import Benchmark.List.Random
+module
+public import Autoinc.Combinator
+public import Autoinc.Data.List.Operator
+public import Benchmark.Experiment
+public import Benchmark.List.Random
+@[expose] public section
 
 namespace Example1
 /- tail -> tail -> tail -> head  -/

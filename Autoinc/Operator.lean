@@ -1,6 +1,7 @@
-import Autoinc.Change
-import Autoinc.Monad
-
+module
+public import Autoinc.Change
+public import Autoinc.Monad
+@[expose] public section
 structure Operator (α β Δα Δβ : Type) (m : Type → Type) [Monad m] where
   f : α → m β
   Δf : Δα → m Δβ

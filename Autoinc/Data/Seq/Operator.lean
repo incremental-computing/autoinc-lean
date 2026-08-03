@@ -1,1 +1,2 @@
-import Autoinc.Data.Seq.Operator.Flatten
+module
+public import Autoinc.Data.Seq.Operator.Flatten

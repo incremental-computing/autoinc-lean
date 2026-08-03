@@ -1,5 +1,6 @@
-import Autoinc.Operator
-import Autoinc.Data.List.Change
+module
+public import Autoinc.Operator
+public import Autoinc.Data.List.Change
 
 namespace List
 attribute [grind cases] List.Forall₂ List
@@ -40,7 +41,7 @@ namespace Reverse
 
 variable {α Δα : Type} [Change α Δα]
 variable (m : Type → Type) [MonadStateOf Nat m] -- state is the length of input
-@[simp] def op [Monad m] :
+@[simp] public def op [Monad m] :
     Operator (List α) (List α)
              (ΔList α Δα) (ΔList α Δα)
              m where
@@ -62,56 +63,36 @@ variable [ChangeMonad m] [LawfulChangeMonad m] [LawfulMonadStateOf Nat m]
 open LawfulChangeMonad LawfulMonadStateOf
 attribute [local simp] List.drop_reverse List.take_reverse List.drop_take
 theorem op_valid : (op (α:=α) (Δα:=Δα) m).valid := by
-  intro x dx h
-  match dx with
-  | ins i [] => cmsimp
-  | ins i (x :: xs) => cmsimp
-  | del i 0 => cmsimp
-  | del i (Nat.succ _) => cmsimp ; set_elim ; grind
-  | upd i [] => cmsimp
-  | upd i Δxs@(hd :: tl) =>
-    cmsimp ; set_elim
-    match h with
-    | ⟨h₂, h₃⟩ =>
-      apply And.intro
-      · omega
-      · simp_all
-        have : tl.reverse ++ [hd] = (hd :: tl).reverse := by grind
-        rw [this]
-        apply List.forall₂_rev
-        have : (x.length - (x.length - i - (tl.length + 1)) - (x.length - (x.length - i - (tl.length + 1)) - (tl.length + 1))) = tl.length + 1 := by omega
-        rw [this]
-        have : x.length - (x.length - i - (tl.length + 1)) - (tl.length + 1) = i := by omega
-        rw [this]; trivial
+  dop_simp_valid op <;> simp_all
+  · omega
+  · constructor
+    · omega
+    · have : (x.length - (x.length - i - dxs.length) - (x.length - (x.length - i - (dxs.length)) - (dxs.length))) = dxs.length := by omega
+      simp_all
+      have : x.length - (x.length - i - dxs.length) - dxs.length = i := by omega
+      simp_all
+      apply List.forall₂_rev
+      exact hv.2
 
 
-
+attribute [simp] List.take_take List.reverse_zipWith
 theorem op_correct : (op (α:=α) (Δα:=Δα) m).correct := by
-  intro x dx h
-  cases dx with
-  | ins i xs =>
-    cases xs with
-    | nil => simp_all
-    | cons hd tl =>
-      cmsimp; solve_monad_eq; omega
-      congr; omega; omega
-  | del i n =>
-    cases n with
-    | zero => simp_all
-    | _ => cmsimp ; solve_monad_eq; grind ; congr <;> grind
-  | upd i Δxs =>
-    cases Δxs with
-    | nil => simp_all
-    | _ =>
-      cmsimp; solve_monad_eq; grind
+  dop_simp_correct op <;> simp_all <;> try omega
+  · congr <;> omega
+  · congr <;> omega
+  · congr
+    · omega
+    · rw [List.reverse_zipWith]
       congr
-      grind
-      rw [List.reverse_zipWith]
-      congr <;> try grind
-      simp ; grind
       omega
+      omega
+      simp; omega
+    · omega
 
-def spec : (op (α:=α) (Δα:=Δα) m).spec where
+
+
+
+public theorem spec : (op (α:=α) (Δα:=Δα) m).spec where
   valid := op_valid m
   correct := op_correct m
 

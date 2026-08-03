@@ -1,8 +1,9 @@
-import Autoinc
-import Benchmark.List.Examples
-import Benchmark.Experiment
-import Benchmark.ExperimentReaderT
+module
+public import Benchmark.List.Examples
+public import Benchmark.Experiment
+public import Benchmark.ExperimentReaderT
 
+@[expose] public section
 def main : IO Unit := do
   Case.execAll' Example1.Benchmark.cases (caption:="tail -> tail -> tail -> head")
   Case.execAll' Example2.Benchmark.cases (caption:="append -> append -> length")

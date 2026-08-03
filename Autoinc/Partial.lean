@@ -1,11 +1,17 @@
-import Autoinc.Operator
-import Autoinc.Monad
-import Autoinc.Data.Product.Change
+module
+
+public import Autoinc.Operator
+public import Autoinc.Monad
+public import Autoinc.Data.Product.Change
+@[expose] public section
 
 structure PartialOperator (α β γ Δα Δβ Δγ : Type) (m : Type → Type) [Monad m] where
   f : α → β → m γ
   δf_1 : Δα → m Δγ
   δf_2 : Δβ → m Δγ
+
+structure PartialOperatorBoth (Δα Δβ Δγ : Type) (m : Type → Type) [Monad m] where
+  δf_1_2 : Δα → Δβ → m (List Δγ)
 
 attribute [simp] PartialOperator.f PartialOperator.δf_1 PartialOperator.δf_2
 
@@ -20,6 +26,12 @@ variable [Change α Δα] [Change β Δβ] [Change γ Δγ]
   Δf | ._1 da => ([·]) <$> op.δf_1 da
      | ._2 db => ([·]) <$> op.δf_2 db
      | ._1_2 da db => ([· , ·]) <$> op.δf_1 da <*> op.δf_2 db
+@[simp] def toOperator' [Monad m] (op : PartialOperator α β γ Δα Δβ Δγ m) (compose : PartialOperatorBoth Δα Δβ Δγ m) :
+  Operator (α × β) γ (ΔProd Δα Δβ) (List Δγ) m where
+  f := op.f.uncurry
+  Δf | ._1 da => ([·]) <$> op.δf_1 da
+     | ._2 db => ([·]) <$> op.δf_2 db
+     | ._1_2 da db => compose.δf_1_2 da db
 
 variable {m : Type → Type} [ChangeMonad m]
 
@@ -49,7 +61,7 @@ structure spec where
 variable [LawfulChangeMonad m]
 
 open LawfulChangeMonad in
-def toOperatorSpec (p : op.spec) : op.toOperator.spec where
+theorem toOperatorSpec (p : op.spec) : op.toOperator.spec where
   valid := by
     intro ⟨lhs, rhs⟩ dx hvc
     match dx with
@@ -86,5 +98,55 @@ def toOperatorSpec (p : op.spec) : op.toOperator.spec where
       simp only [Change.patch, toOperator, Function.uncurry]
       rw [←h_2, ←h_1]
       simp [←bind_pure_comp, seq_eq_bind_map, Change.patch]
+
+
+variable (compose : PartialOperatorBoth Δα Δβ Δγ m)
+@[simp] abbrev valid_1_2' (x : α) (y : β) (dx : Δα) (dy : Δβ) : Prop :=
+    x ⊢ dx → y ⊢ dy → op.f x y ⊢ compose.δf_1_2 dx dy
+@[simp] abbrev valid_1_2 : Prop := ∀ x y dx dy, op.valid_1_2' compose x y dx dy
+@[simp] abbrev correct_1_2' (x : α) (y : β) (dx : Δα) (dy : Δβ) : Prop :=
+    x ⊢ dx → y ⊢ dy → op.f x y ⨁ compose.δf_1_2 dx dy = op.f (x ⨁ dx) (y ⨁ dy)
+@[simp] abbrev correct_1_2 : Prop := ∀ x y dx dy, op.correct_1_2' compose x y dx dy
+
+structure spec' where
+  valid_1_2 : op.valid_1_2 compose
+  correct_1_2 : op.correct_1_2 compose
+
+variable [LawfulChangeMonad m]
+
+open LawfulChangeMonad in
+def toOperatorSpec' (p : op.spec) (q : op.spec' compose) : (op.toOperator' compose).spec where
+  valid := by
+    intro ⟨lhs, rhs⟩ dx hvc
+    match dx with
+    | ._1 da =>
+      obtain h := p.valid_1 lhs rhs da
+      simp_all [←bind_pure_comp, seq_eq_bind_map, Change.valid]
+    | ._2 db =>
+      obtain h := p.valid_2 lhs rhs db
+      simp_all [←bind_pure_comp, seq_eq_bind_map, Change.valid]
+    | ._1_2 da db =>
+      simp_all
+      obtain h := q.valid_1_2 lhs rhs da db
+      simp_all [←bind_pure_comp, seq_eq_bind_map, Change.valid]
+  correct := by
+    intro ⟨lhs, rhs⟩ dx hvc
+    match dx with
+    | ._1 da =>
+      simp_all
+      obtain h₁ := p.correct_1 lhs rhs da hvc
+      rw [←h₁]
+      simp [←bind_pure_comp, seq_eq_bind_map, Change.patch]
+    | ._2 db =>
+      simp_all
+      obtain h₁ := p.correct_2 lhs rhs db hvc
+      rw [←h₁]
+      simp [←bind_pure_comp, seq_eq_bind_map, Change.patch]
+    | ._1_2 da db =>
+      simp_all
+      obtain ⟨h_a, h_b⟩ := hvc
+      obtain h₁ := q.correct_1_2 lhs rhs da db
+      rw [←h₁ h_a h_b]
+
 
 end PartialOperator

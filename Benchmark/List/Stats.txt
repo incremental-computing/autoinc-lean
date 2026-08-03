@@ -1,0 +1,135 @@
+A.lean
+
+
+ID,ΔSize,IC (ns),PH (ns),RC (ns),Speedup,Description
+1,5%,32886.425,17.566,8026.310,0.244,insertion
+2,5%,14936.769,17.074,3866.843,0.259,deletion
+3,5%,59706.333,16.404,14759.927,0.247,update
+
+
+
+B.lean
+
+
+ID,ΔSize,IC (ns),PH (ns),RC (ns),Speedup,Description
+1,5%,2201.052,15.949,402048.210,182.662,insertion in the first operand of append_0
+2,5%,348.131,16.566,381928.319,1097.083,deletion in the first operand of append_0
+3,5%,347.375,17.050,402352.153,1158.265,updating in the first operand of append_0
+4,5%,1813.496,18.700,396070.416,218.402,insertion in the second operand of append_0
+5,5%,343.433,16.026,381118.060,1109.731,deletion in the second operand of append_0
+6,5%,348.725,15.216,396176.020,1136.071,updating in the second operand of append_0
+7,5%,1174.514,18.478,390181.146,332.206,insertion in the second operand of append_1
+8,5%,276.263,17.917,389670.057,1410.501,deletion in the second operand of append_1
+9,5%,283.187,15.936,397201.910,1402.616,updating in the second operand of append_1
+
+
+
+C.lean
+
+
+ID,ΔSize,IC (ns),PH (ns),RC (ns),Speedup,Description
+1,5%,70488.489,18.000,46304.280,0.657,insert elements before the drop point (all true)
+2,5%,79648.491,23.990,42093.655,0.528,delete elements before the drop point (all true)
+3,5%,65724.362,17.068,36668.264,0.558,insert elements before the drop point (all false)
+4,5%,75954.657,22.024,32678.534,0.430,delete elements before the drop point (all false)
+5,5%,64827.282,21.172,36383.910,0.561,increase the drop point (all true)
+6,5%,44759.439,20.568,34664.106,0.774,decrease the drop point (all true)
+7,5%,64694.333,19.676,26636.069,0.412,increase the drop point (all true)
+8,5%,45198.987,22.246,26465.520,0.586,decrease the drop point (all true)
+
+
+
+D.lean
+
+
+ID,ΔSize,IC (ns),PH (ns),RC (ns),Speedup,Description
+1,5%,64608.357,15.574,35916.676,0.556,insert elements before the drop point (any true)
+2,5%,76601.331,22.040,32619.854,0.426,delete elements before the drop point (any true)
+3,5%,63807.039,17.228,44904.939,0.704,insert elements before the drop point (any false)
+4,5%,72003.401,21.126,41806.672,0.581,delete elements before the drop point (any false)
+5,5%,65443.980,19.510,27458.593,0.420,increase the drop point (any true)
+6,5%,47362.978,18.824,26979.554,0.570,decrease the drop point (any true)
+7,5%,65605.622,21.574,37932.988,0.578,increase the drop point (any true)
+8,5%,43880.108,23.062,39338.893,0.897,decrease the drop point (any false)
+
+
+
+E.lean
+
+
+ID,ΔSize,IC (ns),PH (ns),RC (ns),Speedup,Description
+1,5%,4010.207,16.708,96676.983,24.108,insertion in the first half of the list
+2,5%,4114.266,15.024,155294.810,37.745,insertion in the second half of the list
+3,5%,41.681,17.553,89211.797,2140.365,deletion in the first half of the list
+4,5%,41.654,17.054,131576.323,3158.804,deletion in the second half of the list
+5,5%,3624.222,15.377,100438.527,27.713,update in the first half of the list
+6,5%,3830.970,17.492,159558.696,41.650,update in the second half of the list
+
+
+
+F.lean
+
+
+ID,ΔSize,IC (ns),PH (ns),RC (ns),Speedup,Description
+1,5%,3437.375,20.520,135854.803,39.523,insertion in the first half of the list
+2,5%,3510.317,19.614,206613.076,58.859,insertion in the second half of the list
+3,5%,104.477,21.198,121953.720,1167.282,deletion in the first half of the list
+4,5%,106.515,20.970,176081.516,1653.110,deletion in the second half of the list
+5,5%,3683.281,21.330,142196.809,38.606,update in the first half of the list
+6,5%,3608.466,20.948,204097.195,56.561,update in the second half of the list
+
+
+
+G.lean
+
+
+ID,ΔSize,IC (ns),PH (ns),RC (ns),Speedup,Description
+1,5%,156150.478,22.380,163267.601,1.046,insertion in the first half of the list
+2,5%,164093.862,17.996,218180.106,1.330,insertion in the second half of the list
+3,5%,132581.767,24.657,151229.719,1.141,deletion in the first half of the list
+4,5%,135863.088,17.142,190226.687,1.400,deletion in the second half of the list
+5,5%,171216.285,21.360,165496.719,0.967,update in the first half of the list
+6,5%,179698.693,15.072,225631.077,1.256,update in the second half of the list
+
+
+
+H.lean
+
+
+ID,ΔSize,IC (ns),PH (ns),RC (ns),Speedup,Description
+1,5%,31910.220,29.718,252632.533,7.917,insertion in the first operand of append_0
+2,5%,25581.782,26.633,239450.886,9.360,deletion in the first operand of append_0
+3,5%,38248.713,27.162,258740.162,6.765,updating in the first operand of append_0
+4,5%,142307.036,30.082,252036.197,1.771,insertion in the second operand of append_0
+5,5%,113122.906,31.224,247288.263,2.186,deletion in the second operand of append_0
+5,5%,147185.156,29.088,259648.444,1.764,updating in the second operand of append_0
+7,5%,21962.480,27.739,242927.347,11.061,increase the second operand of cons
+7,5%,22238.547,26.902,245635.032,11.045,decrease the second operand of cons
+
+
+
+I.lean
+
+
+ID,ΔSize,IC (ns),PH (ns),RC (ns),Speedup,Description
+1,5%,135801.982,22.680,95103.832,0.700,insert elements before the drop point (all true)
+2,5%,94592.882,26.080,80296.707,0.849,delete elements before the drop point (all true)
+3,5%,138355.231,25.500,96451.234,0.697,insert elements before the drop point (all false)
+4,5%,93140.813,23.410,71946.854,0.772,delete elements before the drop point (all false)
+5,5%,89301.360,28.660,90012.847,1.008,increase the drop_0 point (all true)
+6,5%,121658.000,41.400,91075.400,0.749,decrease the drop_0 point (all true)
+7,5%,57331.146,25.126,79602.092,1.388,increase the drop_1 point (all false)
+8,5%,68953.233,26.990,82239.329,1.193,decrease the drop_1 point (all false)
+
+
+
+J.lean
+
+
+ID,ΔSize,IC (ns),PH (ns),RC (ns),Speedup,Description
+1,5%,4226.801,21.894,254362.437,60.178,insertion in the second operand of cons_0
+2,5%,339.726,23.845,237345.000,698.638,deletion in the second operand of cons_0
+3,5%,3391.438,20.736,257509.354,75.929,updating in the second operand of cons_0
+4,5%,3514.382,22.010,250684.612,71.331,insertion in the second operand of cons_1
+5,5%,315.282,22.339,243405.158,772.025,deletion in the second operand of cons_1
+6,5%,3349.871,18.830,254037.742,75.835,updating in the second operand of cons_1

@@ -1,0 +1,30 @@
+name = "autoinc"
+version = "0.1.0"
+defaultTargets = ["Autoinc"]
+
+moreLeanArgs = ["-Dlinter.defProp=false"]
+
+[[lean_lib]]
+name = "Autoinc"
+
+[[lean_exe]]
+name = "benchmark"
+srcDir = "Benchmark"
+root = "Benchmark.Main"
+
+[[lean_exe]]
+name = "monitor"
+srcDir = "Benchmark"
+root = "Benchmark.MonitorMain"
+
+[[require]]
+name = "batteries"
+git = "https://github.com/leanprover-community/batteries/"
+scope = "leanprover-community"
+rev = "023ce7d62a0531e22a5331e20b587817a80d49ff"
+
+
+[[require]]
+name = "quot"
+git = "https://github.com/incremental-computing/better-quot"
+rev = "main"

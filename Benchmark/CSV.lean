@@ -1,3 +1,5 @@
+module
+@[expose] public section
 -- 1. Helper: Escape string for CSV format
 -- Rules:
 -- - If it contains a comma, newline, or double quote, wrap the whole thing in double quotes.

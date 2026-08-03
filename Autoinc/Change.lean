@@ -1,3 +1,7 @@
+module
+
+@[expose] public section
+
 /-- change class -/
 class Change (α Δα : Type) where
   /-- patch function to apply a change to a value -/
@@ -26,6 +30,17 @@ class LawfulNoChange (α Δα : Type) [Noc Δα] [Change α Δα] where
 
 /-- new ⊖ old -/
 infixl: 70 " ⊖ " => Difference.diff
+
+-- class PartialDifference (T ΔT : Type) extends Change T ΔT where
+--   /-- (diff new old) function to compute the cha`nge between two values -/
+--   pdiff : T → T → ΔT
+--   compat : T → T → Prop
+--   compat_symm : ∀ {a b : T}, compat a b → compat b a
+--   pdiff_valid : ∀ {new old : T}, compat new old → old ⊢ pdiff new old
+--   pdiff_correct : ∀ {new old : T}, compat new old → old ⨁ pdiff new old = new
+
+-- attribute [grind] PartialDifference.pdiff_valid PartialDifference.compat_symm
+-- attribute [simp, grind] PartialDifference.pdiff_correct
 
 @[simp] def valid_all {T ΔT : Type} [Change T ΔT] (t : T) (ds : List ΔT) : Prop := match ds, t with
 | [], _ => True
@@ -69,32 +84,34 @@ attribute [simp, grind] ChangeSeq.go
 
 variable (t : α) (ds₁ ds₂ : List Δα)
 
-@[simp, grind] theorem ChangeSeq.patch_seq_nil :
+@[simp, grind =] theorem ChangeSeq.patch_seq_nil :
   t ⨁ ([] : List Δα) = t := by simp [Change.patch]
 
-@[simp, grind] theorem ChangeSeq.patch_seq_cons :
+@[simp, grind =] theorem ChangeSeq.patch_seq_cons :
   t ⨁ (d :: ds₁) = (t ⨁ d) ⨁ ds₁ := by simp [Change.patch]
 
-@[simp, grind] theorem ChangeSeq.patch_seq_append :
+@[simp, grind =] theorem ChangeSeq.patch_seq_append :
   t ⨁ ds₁ ⨁ ds₂ = t ⨁ (ds₁ ++ ds₂) := by simp [Change.patch]
 
 
-@[simp, grind] theorem ChangeSeq.valid_seq_nil :
+@[simp, grind .] theorem ChangeSeq.valid_seq_nil :
   t ⊢ ([] : List Δα) := by simp [Change.valid]
 
-@[simp, grind] theorem ChangeSeq.valid_seq_cons :
+@[simp, grind .] theorem ChangeSeq.valid_seq_cons :
   (t ⊢ d) ∧ (t ⨁ d ⊢ ds₁) → t ⊢ (d :: ds₁) := by simp [Change.valid]
-@[grind] theorem ChangeSeq.valid_seq_cons_elim :
+@[grind .] theorem ChangeSeq.valid_seq_cons_elim :
   t ⊢ (d :: ds₁) → (t ⊢ d) ∧ (t ⨁ d ⊢ ds₁) := by simp [Change.valid]
 
-@[simp, grind] theorem ChangeSeq.valid_seq_append_intro :
+@[simp, grind .] theorem ChangeSeq.valid_seq_append_intro :
   t ⊢ ds₁ ++ ds₂ → t ⨁ ds₁ ⊢ ds₂ := by
   induction ds₁ generalizing t ds₂ <;> simp_all [Change.valid]
-@[grind] theorem ChangeSeq.valid_seq_append_elim :
+@[grind .] theorem ChangeSeq.valid_seq_append_elim :
   t ⊢ ds₁ → t ⨁ ds₁ ⊢ ds₂ → t ⊢ ds₁ ++ ds₂ := by
   induction ds₁ generalizing t ds₂ <;> simp_all [Change.valid]
 
-
+@[simp, grind .] theorem ChangeSeq.valid_seq_append_intro₁ :
+  t ⊢ ds₁ ++ ds₂ → t ⊢ ds₁ := by
+  induction ds₁ generalizing t ds₂ <;> simp_all [Change.valid]; grind only
 end
 
 

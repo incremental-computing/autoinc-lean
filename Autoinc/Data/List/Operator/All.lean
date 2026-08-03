@@ -1,7 +1,9 @@
-import Autoinc.Operator
-import Autoinc.Data.List.Change
-import Autoinc.Data.Bool.Change
+module
+public import Autoinc.Operator
+public import Autoinc.Data.List.Change
+public import Autoinc.Data.Bool.Change
 import Autoinc.Lazy
+
 @[simp] theorem List.take_all {α} (l : List α) (p : α → Bool) : l.all p = true → (l.take n).all p = true := by
   induction l generalizing n p with
   | nil => simp_all
@@ -61,16 +63,18 @@ The current laws do not suffice to model the predicate as a MonadReaderOf effect
     pure (newRes ⊖ oldRes)
 
 
-@[simp] def op [Monad m]  : Operator (List α) Bool (ΔList α Δα) ΔBool m where
+@[simp] public def op [Monad m]  : Operator (List α) Bool (ΔList α Δα) ΔBool m where
   f xs := do let pred ← read; let res := xs.all pred; set res; set xs; pure res
   Δf := Δf m
 variable [ChangeMonad m] [LawfulChangeMonad m]
-variable [LawfulLazyMonadStateOf (List α) m]
 
 attribute [-simp] monadStateOf_get_eq_get
-attribute [simp] Change.patch
+attribute [simp] Change.patch Change.valid
 theorem op_valid : (op (α:=α) (Δα:=Δα) m).valid := by
-  intro x dx hv ; cases x <;> cmsimp
+  dop_simp_valid op <;> rw [←bind_assoc] <;> apply LawfulChangeMonad.pure_3 <;> trivial
+
+variable [LawfulLazyMonadStateOf (List α) m]
+
 variable  [LawfulMonadStateOf Bool m]
 variable [IndependentStates Bool (List α) m]
 variable [LawfulMonadReaderOf (α → Bool) m]
@@ -161,7 +165,7 @@ theorem op_correct : (op (α:=α) (Δα:=Δα) m).correct := by
   | upd i ds => grind [upd_correct]
 
 
-def spec : (op (α:=α) (Δα:=Δα) m).spec where
+public theorem spec : (op (α:=α) (Δα:=Δα) m).spec where
   valid := op_valid m
   correct := op_correct m
 
